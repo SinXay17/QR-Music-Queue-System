@@ -11,7 +11,7 @@ const server = http.createServer(app);
 const io = new Server(server);
 app.use(express.static(__dirname + '/public'));
 
-// ຄິວເກັບໄວ້ໃນໜ່ວຍຄວາມຈຳ (ປິດເຊີບເວີແລ້ວຄິວຈະຫາຍ)
+
 let current = null;
 const queue = [];
 let nextId = 1;
@@ -48,6 +48,13 @@ function videoId(text) {
 const state = () => ({ current, queue });
 const broadcast = () => io.emit('state', state());
 
+// ກວດເພງຊ້ຳ: ທຽບດ້ວຍ video ID
+function duplicateError(id) {
+  if (current?.videoId === id) return 'ເພງນີ້ກຳລັງຫຼິ້ນຢູ່';
+  if (queue.some(s => s.videoId === id)) return 'ເພງນີ້ຢູ່ໃນຄິວແລ້ວ';
+  return null;
+}
+
 function playNext() {
   current = queue.shift() || null;
   broadcast();
@@ -55,7 +62,7 @@ function playNext() {
 
 io.on('connection', socket => {
   // ສະເພາະຄອມທີ່ເປີດເຊີບເວີເທົ່ານັ້ນທີ່ເປັນ Host ໄດ້
-  // ຄົນທີ່ເຂົ້າຜ່ານ tunnel ກໍເປັນ 127.0.0.1 ຄືກັນ ຈຶ່ງຕ້ອງກວດ header ນຳ
+  // ຄົນທີ່ເຂົ້າຜ່ານ tunnel ກໍເປັນ 127.0.0.1 ຄືກັນ ຈຶ່ງຕ້ອງກວດ header
   const h = socket.handshake.headers;
   const isHost = !h['cf-connecting-ip'] && !h['x-forwarded-for'] &&
     ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(socket.handshake.address);
@@ -66,6 +73,8 @@ io.on('connection', socket => {
     if (typeof reply !== 'function') return;
     const id = videoId(link);
     if (!id) return reply({ error: 'ລິ້ງ YouTube ບໍ່ຖືກຕ້ອງ' });
+    const dup = duplicateError(id);
+    if (dup) return reply({ error: dup });
     if (Date.now() - lastAdd < 3000) return reply({ error: 'ລໍຖ້າ 3 ວິນາທີ ແລ້ວລອງໃໝ່' });
     if (queue.length >= 50) return reply({ error: 'ຄິວເຕັມແລ້ວ' });
     lastAdd = Date.now();
@@ -78,7 +87,11 @@ io.on('connection', socket => {
       if (r.ok) title = (await r.json()).title;
     } catch { /* ຖ້າດຶງບໍ່ໄດ້ ໃຊ້ ID ແທນ */ }
 
-    queue.push({ qid: nextId++, videoId: id, title });
+    // ກວດອີກຄັ້ງ ເພາະອາດມີຄົນອື່ນເພີ່ມເພງນີ້ ລະຫວ່າງລໍຖ້າຊື່ເພງ
+    const dupLater = duplicateError(id);
+    if (dupLater) return reply({ error: dupLater });
+
+    queue.push({ qid: nextId++, videoId: id, title }); // ຕ້ອງຢູ່ຫຼັງການກວດ
     if (!current) playNext(); else broadcast();
     reply({ ok: true });
   });
