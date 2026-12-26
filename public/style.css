@@ -1,14 +1,221 @@
-* { box-sizing: border-box; }
-body { margin: 0; padding: 20px; background: #1b1035; color: #f5f0ff;
-  font-family: 'Noto Sans Thai', 'Noto Sans Lao', 'Leelawadee UI', sans-serif; line-height: 1.6; }
-main { max-width: 640px; margin: 0 auto; }
-h1 { font-size: 1.6rem; }
-h2 { font-size: 1.1rem; margin-top: 28px; }
-input, button { font: inherit; padding: 12px; border-radius: 8px; border: 0; }
-input { width: 100%; margin-bottom: 8px; }
-button { background: #ffd23f; color: #1b1035; font-weight: 700; cursor: pointer; }
-li { padding: 8px 0; border-bottom: 1px solid #3d2b6b; overflow-wrap: anywhere; }
-.now { color: #ffd23f; font-size: 1.2rem; overflow-wrap: anywhere; }
-.player { aspect-ratio: 16 / 9; width: 100%; background: #000; margin-bottom: 12px; }
-.player iframe { width: 100%; height: 100%; }
-#qr { width: 200px; border-radius: 8px; }
+:root {
+  --bg: #1b1035;
+  --panel: #271a4a;
+  --line: #3d2b6b;
+  --text: #f5f0ff;
+  --muted: #b5a6dc;
+  --yellow: #ffd23f;
+  --pink: #ff5c9d;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  padding: 20px;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Noto Sans Lao', 'Noto Sans Thai', 'Leelawadee UI', sans-serif;
+  line-height: 1.6;
+}
+
+main {
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+h1 {
+  font-size: 1.6rem;
+  margin: 0 0 16px;
+}
+
+h2 {
+  font-size: 1rem;
+  margin: 24px 0 8px;
+  color: var(--muted);
+}
+
+input,
+button {
+  font: inherit;
+  padding: 12px 20px;
+  border-radius: 12px;
+  border: 2px solid transparent;
+}
+
+input {
+  width: 100%;
+  margin-bottom: 8px;
+  background: #fff;
+  color: var(--bg);
+}
+
+button {
+  background: var(--yellow);
+  color: var(--bg);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button:hover {
+  filter: brightness(1.08);
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--pink);
+  outline-offset: 2px;
+}
+
+#form button {
+  width: 100%;
+}
+
+
+.now {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--yellow);
+  overflow-wrap: anywhere;
+}
+
+.now:empty::before {
+  content: 'ຍັງບໍ່ມີເພງ';
+  color: var(--muted);
+  font-weight: 400;
+}
+
+
+#queue {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: q;
+}
+
+#queue li {
+  counter-increment: q;
+  display: flex;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+#queue li::before {
+  content: counter(q);
+  min-width: 1.5em;
+  color: var(--pink);
+  font-weight: 700;
+}
+
+#queue:empty::after {
+  content: 'ຄິວວ່າງ ສະແກນ QR ແລ້ວເພີ່ມເພງໄດ້ເລີຍ';
+  color: var(--muted);
+}
+
+.host main {
+  max-width: 1400px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 32px;
+  align-items: start;
+}
+
+.player {
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  background: #000;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 0 0 2px var(--line), 0 20px 60px #ff5c9d33;
+}
+
+.player iframe {
+  width: 100%;
+  height: 100%;
+}
+
+.bar {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 20px;
+}
+
+.bar>div {
+  min-width: 0;
+}
+
+.bar h2 {
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+#skip {
+  background: transparent;
+  color: var(--yellow);
+  border-color: var(--yellow);
+}
+
+
+.ticket {
+  background: var(--yellow);
+  color: var(--bg);
+  border-radius: 20px;
+  padding: 20px;
+  text-align: center;
+}
+
+.ticket h2 {
+  margin: 0 0 12px;
+  font-size: 1.25rem;
+  color: var(--bg);
+}
+
+#qr {
+  width: 100%;
+  max-width: 260px;
+  aspect-ratio: 1;
+  background: #fff;
+  border-radius: 12px;
+}
+
+#url {
+  margin: 8px 0 0;
+  font-size: .75rem;
+  overflow-wrap: anywhere;
+}
+
+.queue-box {
+  background: var(--panel);
+  border-radius: 20px;
+  padding: 4px 20px 16px;
+  margin-top: 16px;
+}
+
+@media (max-width: 800px) {
+  .host main {
+    grid-template-columns: 1fr;
+  }
+
+  .bar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

@@ -5,15 +5,25 @@
 <title>ຄິວເພງ - Host</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;700&family=Noto+Sans+Thai:wght@400;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
-<body><main>
-  <h1>ເຄື່ອງຫຼິ້ນເພງ</h1>
-  <div class="player"><div id="player"></div></div>
-  <button id="start">ເລີ່ມຫຼິ້ນ</button>
-  <button id="skip">ຂ້າມເພງ</button>
-  <h2>ກຳລັງຫຼິ້ນ</h2><p class="now" id="now"></p>
-  <h2>ເພງຕໍ່ໄປ</h2><ol id="queue"></ol>
-  <h2>ສະແກນເພື່ອເພີ່ມເພງ</h2>
-  <img id="qr" alt="QR Code"><p id="url"></p>
+<body class="host"><main>
+  <section>
+    <h1>ເຄື່ອງຫຼິ້ນເພງ</h1>
+    <div class="player"><div id="player"></div></div>
+    <div class="bar">
+      <div><h2>ກຳລັງຫຼິ້ນ</h2><p class="now" id="now"></p></div>
+      <div class="actions">
+        <button id="start">ເລີ່ມຫຼິ້ນ</button>
+        <button id="skip">ຂ້າມເພງ</button>
+      </div>
+    </div>
+  </section>
+  <aside>
+    <div class="ticket">
+      <h2>ສະແກນເພື່ອເພີ່ມເພງ</h2>
+      <img id="qr" alt="QR Code"><p id="url"></p>
+    </div>
+    <div class="queue-box"><h2>ເພງຕໍ່ໄປ</h2><ol id="queue"></ol></div>
+  </aside>
 </main>
 <script src="/socket.io/socket.io.js"></script>
 <script src="common.js"></script>
