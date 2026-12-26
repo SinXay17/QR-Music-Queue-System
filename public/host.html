@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="lo">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ຄິວເພງ - Host</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;700&family=Noto+Sans+Thai:wght@400;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body><main>
+  <h1>ເຄື່ອງຫຼິ້ນເພງ</h1>
+  <div class="player"><div id="player"></div></div>
+  <button id="start">ເລີ່ມຫຼິ້ນ</button>
+  <button id="skip">ຂ້າມເພງ</button>
+  <h2>ກຳລັງຫຼິ້ນ</h2><p class="now" id="now"></p>
+  <h2>ເພງຕໍ່ໄປ</h2><ol id="queue"></ol>
+  <h2>ສະແກນເພື່ອເພີ່ມເພງ</h2>
+  <img id="qr" alt="QR Code"><p id="url"></p>
+</main>
+<script src="/socket.io/socket.io.js"></script>
+<script src="common.js"></script>
+<script>
+const socket = io();
+let player, ready = false, started = false, current = null, loaded = null;
+
+function loadQr() {
+  fetch('/qr').then(r => r.json()).then(d => {
+    document.getElementById('qr').src = d.image;
+    document.getElementById('url').textContent = d.url;
+  });
+}
+socket.on('connect', loadQr);
+socket.on('url', loadQr);
+
+// ໂຫຼດວິດີໂອ ເມື່ອກົດເລີ່ມແລ້ວ ແລະ ເພງປ່ຽນ
+function sync() {
+  if (!ready || !started) return;
+  if (!current) { player.stopVideo(); loaded = null; return; }
+  if (current.qid !== loaded) {
+    loaded = current.qid;
+    player.loadVideoById(current.videoId);
+  }
+}
+const next = () => current && socket.emit('next', current.qid);
+
+socket.on('state', s => { current = s.current; render(s); sync(); });
+
+function onYouTubeIframeAPIReady() {
+  player = new YT.Player('player', {
+    events: {
+      onReady: () => { ready = true; sync(); },
+      onStateChange: e => { if (e.data === YT.PlayerState.ENDED) next(); },
+      onError: () => next() // ຄລິບຫຼິ້ນບໍ່ໄດ້ ໃຫ້ຂ້າມ
+    }
+  });
+}
+document.getElementById('start').onclick = e => { started = true; e.target.hidden = true; sync(); };
+document.getElementById('skip').onclick = next;
+</script>
+<script src="https://www.youtube.com/iframe_api"></script>
+</body></html>
